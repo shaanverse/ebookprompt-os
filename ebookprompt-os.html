@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="daylight">
+<head>
+<meta charset="utf-8">
+<title>eBookPrompt OS — 500+ eBook Master Prompt Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>tailwind.config={theme:{extend:{colors:{bg:'var(--bg)',sf:'var(--sf)',tx:'var(--tx)',mu:'var(--mu)',bd:'var(--bd)',ind:'#4F46E5',amb:'#D97706',emr:'#059669',obs:'#0F172A'},fontFamily:{sans:['Plus Jakarta Sans','sans-serif'],mono:['JetBrains Mono','monospace']}}}}</script>
+<style>
+:root,[data-theme=daylight]{--bg:#F8FAFC;--sf:#FFFFFF;--tx:#0F172A;--mu:#64748B;--bd:#E2E8F0;color-scheme:light}
+[data-theme=paper]{--bg:#F8F1E3;--sf:#FFFCF5;--tx:#3B2F1E;--mu:#8A7A62;--bd:#E6DAC3;color-scheme:light}
+[data-theme=midnight]{--bg:#0B1020;--sf:#111A2E;--tx:#E2E8F0;--mu:#94A3B8;--bd:#1E293B;color-scheme:dark}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--tx)}
+input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:.75rem;padding:.6rem .8rem;width:100%;font-size:.875rem}
+input:focus,select:focus,textarea:focus{outline:2px solid #4F46E5;outline-offset:1px}
+label{display:block;font-size:.75rem;font-weight:700;margin-bottom:.3rem;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+#ps{display:none}
+@media print{body>*:not(#ps){display:none!important}#ps{display:block!important;color:#000;background:#fff;padding:12mm;font-size:11px}#ps h2{margin-top:12px;font-weight:700}#ps li{break-inside:avoid}}
+</style>
+</head>
+<body class="min-h-screen">
+<div id="bd" data-a="sb0" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm hidden"></div>
+<aside id="sb" class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full transition-transform duration-300 bg-obs text-white flex flex-col">
+  <div class="p-5 flex items-start gap-3 border-b border-white/10">
+    <div class="w-11 h-11 rounded-xl bg-ind flex items-center justify-center shrink-0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H18v-5"/><path d="M12 6.5l.9 2.1 2.1.9-2.1.9L12 12.5l-.9-2.1-2.1-.9 2.1-.9z" fill="#FBBF24" stroke="#FBBF24"/></svg></div>
+    <div class="flex-1"><div class="font-extrabold text-lg leading-tight">eBookPrompt OS</div><div class="text-xs text-slate-400">Powered by The Mainul Team</div></div>
+    <button data-a="sb0" class="text-2xl leading-none text-slate-400 hover:text-white" aria-label="Close menu">×</button>
+  </div>
+  <nav id="nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+  <div class="p-4 border-t border-white/10">
+    <label class="!text-slate-400">Theme</label>
+    <select id="themeSel" class="!bg-slate-900 !text-white !border-slate-700"><option value="daylight">Editorial Daylight</option><option value="paper">Warm Paper Studio</option><option value="midnight">Midnight Creator Dark</option></select>
+  </div>
+</aside>
+
+<header class="sticky top-0 z-30 bg-sf/90 backdrop-blur border-b border-bd">
+  <div class="max-w-7xl mx-auto px-4 h-14 flex items-center gap-3">
+    <button data-a="sb1" class="w-10 h-10 rounded-xl border border-bd text-xl hover:bg-bg" aria-label="Open menu">☰</button>
+    <div id="ttl" class="font-bold truncate"></div>
+    <div class="ml-auto text-xs text-mu hidden sm:block">Offline-first · auto-saved</div>
+  </div>
+</header>
+<main id="app" class="max-w-7xl mx-auto p-4 sm:p-6"></main>
+
+<div id="modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+  <div class="bg-sf border border-bd rounded-2xl p-6 w-full max-w-lg space-y-3">
+    <div class="flex justify-between items-center"><h3 class="font-bold text-lg">New Custom eBook Prompt</h3><button data-a="mc" class="text-2xl text-mu">×</button></div>
+    <div><label>Title</label><input id="m_t" placeholder="e.g. Pinterest Planner Blueprint"></div>
+    <div><label>Category</label><select id="m_c"></select></div>
+    <div><label>Short Description</label><input id="m_d" placeholder="One line describing the eBook"></div>
+    <div><label>Core Brief / Instructions</label><textarea id="m_b" rows="4" placeholder="What should this eBook teach? Key chapters, angle, bonuses…"></textarea></div>
+    <button data-a="ms" class="w-full bg-ind text-white rounded-xl py-2.5 font-semibold">Save Prompt</button>
+  </div>
+</div>
+<div id="toast" class="fixed bottom-5 right-5 z-[70] bg-emr text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-lg opacity-0 translate-y-2 transition pointer-events-none"></div>
+<div id="ps"></div>
+
+<script>
+const CATS=[
+{n:'Business & Passive Income eBooks',k:'Business',a:'aspiring online entrepreneurs and side-hustlers',x:['The Complete Playbook','30-Day Action Plan'],d:['A practical, step-by-step guide to {s} with worksheets and examples.','A 30-day roadmap to {s} with daily tasks and income trackers.'],s:'Passive Income Streams|Starting an Online Store|Profitable Blogging|Side Hustles From Home|Personal Finance Basics|Path to Financial Freedom|Launching a Coaching Business|Affiliate Marketing|E-commerce Brand Building|Dropshipping Essentials|Print-on-Demand Business|Budgeting for Beginners|Debt-Free Living|Investing for Beginners|Dividend Income|Digital Product Empire|Membership Site Income|Newsletter Monetization|Pricing Your Services|Small Business Bookkeeping|Selling on Shopify|Selling on Amazon FBA|Rental Income Starter|Saving Your First $10K|Building a Personal Brand'},
+{n:'Marketing, SEO & Social Media eBooks',k:'Marketing',a:'small business owners and content creators',x:['Growth Handbook','Swipe File & Templates'],d:['A growth handbook on {s} with proven frameworks and case studies.','Ready-to-use templates, scripts and swipe files for {s}.'],s:'Email List Building|Copywriting Mastery|High-Converting Landing Pages|Viral Content Creation|YouTube Channel Growth|Instagram Growth|Pinterest Traffic|TikTok Marketing|Facebook Ads|SEO for Beginners|Brand Storytelling|UGC Content Creation|A/B Testing|Email Automation|Content Calendars|LinkedIn Authority|Keyword Research|Local SEO|Reels and Shorts|Influencer Outreach|Podcast Promotion|Sales Funnels|Lead Generation|Social Media Analytics|Community Building'},
+{n:'Self-Help, Productivity & Habits eBooks',k:'Self-Help',a:'busy professionals who want better habits and focus',x:['Transformation Guide','Daily Workbook'],d:['A science-backed guide to {s} with exercises and trackers.','A guided daily workbook for {s} with prompts and progress logs.'],s:'30-Day Habit Challenge|Remote Work Productivity|Time Management|Beating Imposter Syndrome|Goal Setting|Deep Focus Systems|Morning Routine|Digital Declutter|Overcoming Procrastination|Building Confidence|Journaling Practice|Stress-Free Planning|Self-Discipline|Decision Making|Energy Management|Minimalist Living|Public Speaking Confidence|Positive Mindset|Work-Life Balance|Second Brain Note-Taking|Weekly Review System|Boundaries and Saying No|Reading More Books|Gratitude Practice|Burnout Prevention'},
+{n:'Kids Educational & Craft eBooks',k:'Kids',a:'parents and teachers of children ages 3-8',x:['Activity Book','Printable Workbook'],d:['A clean, printable activity book for {s} with geometric and botanical designs.','A printable practice workbook for {s} with progressive difficulty.'],s:'Alphabet Tracing|Pre-Writing Strokes|Number Tracing 1-20|Addition and Subtraction|Multiplication Tables|Logic Puzzles|Mazes and Patterns|Shape Recognition|Color Mixing Crafts|Paper Folding Crafts|STEM Building Challenges|Botanical Coloring|Geometric Coloring|Cutting Practice|Sorting and Counting|Telling Time|Money Math|Fractions Fun|Word Search|Sight Words|Spelling Practice|Science Experiments|Dot-to-Dot Numbers|Mandala Coloring|Math Mazes'},
+{n:'Recipe, Meal Prep & Nutrition eBooks',k:'Recipes',a:'home cooks who want simple, healthy meals',x:['Recipe Collection','Meal Planner Edition'],d:['A tested recipe collection for {s} with shopping lists and nutrition notes.','A weekly planner edition for {s} with prep schedules and grocery lists.'],s:'20-Minute Weeknight Dinners|Healthy Drinks|Smoothie Recipes|Weekly Meal Planner|Keto Basics|Vegan Dinners|Budget Cooking|Family Favorite Recipes|Meal Prep Sunday|High-Protein Breakfasts|Air Fryer Recipes|Slow Cooker Meals|One-Pot Dinners|Healthy Snacks|Low-Carb Desserts|Mediterranean Diet|Gluten-Free Baking|Soup and Stew|Sheet Pan Dinners|Lunchbox Ideas|Salad Bowls|Plant-Based Protein|Holiday Menus|Instant Pot Meals|Kid-Friendly Dinners'},
+{n:'Health, Fitness & Mindfulness eBooks',k:'Health',a:'adults building sustainable wellness routines',x:['Wellness Guide','Daily Practice Journal'],d:['A beginner-friendly wellness guide to {s} with simple routines.','A daily practice journal for {s} with habit and mood trackers.'],s:'Home Workouts|Weight Management|Better Sleep|Stress Recovery|Meditation for Busy Professionals|Holistic Wellness|Beginner Yoga|Walking for Fitness|Core Strength|Mobility and Stretching|Healthy Habits After 40|Mindful Eating|Breathwork|Posture Correction|Resistance Band Training|Hydration|Anxiety Relief|Self-Care Rituals|Desk Worker Fitness|Running for Beginners|Gut Health|Healthy Aging|Morning Energy|Bodyweight Strength|Digital Detox Wellness'},
+{n:'Parenting, Family & Homeschool eBooks',k:'Parenting',a:'busy parents and homeschooling families',x:['Parent Handbook','Family Planner'],d:['A calm, practical handbook on {s} for modern families.','A fill-in family planner for {s} with routines and printable charts.'],s:'Early Learning at Home|Homeschool Frameworks|Kids Daily Routines|Family Budgeting|Screen-Free Activities|Toddler Discipline|Raising Readers|Chore Charts for Kids|Teen Communication|Newborn Sleep|Potty Training|Montessori at Home|Family Meal Planning|Rainy Day Activities|Teaching Kids Money|Family Travel Planning|Sibling Harmony|Homework Habits|Unit Study Planning|Co-op Homeschooling|Back-to-School Prep|Family Game Nights|Emotional Intelligence for Kids|Gentle Parenting|Summer Learning Plans'},
+{n:'Freelancing, Remote Work & Career eBooks',k:'Freelance',a:'freelancers and professionals growing their careers',x:['Career Blueprint','Scripts & Templates Kit'],d:['A career blueprint for {s} with real-world strategies and checklists.','Copy-paste scripts, emails and templates for {s}.'],s:'Gig Economy Guide|Client Acquisition|Portfolio Building|Salary Negotiation|Career Pivots|Digital Nomad Life|Upwork Success|Fiverr Gigs|Freelance Pricing|Cold Email Outreach|Resume and LinkedIn Makeover|Job Interview Mastery|Remote Job Hunting|Freelance Contracts|Invoicing and Taxes|Time Tracking for Freelancers|Personal Branding Online|Freelance Writing|Virtual Assistant Business|Graphic Design Freelancing|Web Developer Freelancing|Productized Services|Networking for Introverts|Promotion Playbook|First 90 Days at a New Job'},
+{n:'Tech, AI, KDP & Digital Publishing eBooks',k:'Tech & KDP',a:'digital creators and online sellers',x:['Step-by-Step System','Launch Toolkit'],d:['A step-by-step system for {s} with tools, prompts and workflows.','A launch toolkit for {s} with checklists and pricing guidance.'],s:'ChatGPT for Business|AI Content Creation|Amazon KDP Self-Publishing|Etsy Printables|Online Course Creation|SaaS Scaling|Digital Product Pricing|Product Bundles|AI Prompt Engineering|Low-Content KDP Books|Notion Templates|Canva Design Business|Selling on Gumroad|No-Code App Building|AI Image Workflows|Automating with Zapier|Kindle Keywords and Categories|Audiobook Publishing|Print-on-Demand Publishing|Digital Planner Business|Webinar Selling|Launch Strategy|Customer Support Automation|Landing Page Builders|Subscription Products'},
+{n:'Lead Magnets & Mini-eBooks',k:'Lead Magnets',a:'beginners who want a quick win',x:['Quick-Start Checklist','7-Day Reset Guide'],d:['A short, high-value checklist mini-eBook on {s} built to grow an email list.','A 7-day reset mini-guide on {s} with one clear daily win.'],s:'Fitness|Productivity|Personal Finance|Email Marketing|Healthy Eating|Mindfulness|Etsy Selling|Freelancing|Parenting|Home Organization|Social Media|Blogging|Coaching|Travel Planning|Wedding Planning|Self-Care|Budgeting|Meal Prep|SEO|Podcasting|Photography|Public Speaking|Study Skills|Gardening|Career Growth'}];
+const COL=['#4F46E5','#D97706','#059669','#DB2777','#EA580C','#0D9488','#7C3AED','#2563EB','#0891B2','#65A30D'];
+let _i=0;
+const PROMPT_DATA=CATS.flatMap((c,ci)=>[0,1].flatMap(j=>c.s.split('|').map(s=>({id:'p'+(++_i),i:_i,cat:ci,t:s+': '+c.x[j],d:c.d[j].replace('{s}',s)}))));
+const FMTS={'A4 Print-Ready PDF':'A4; margin: 18mm','US Letter 8.5×11 PDF':'8.5in 11in; margin: 0.75in','KDP 6×9 Paperback':'6in 9in; margin: 0.75in 0.75in 0.75in 0.875in','Lead Magnet Mini-PDF':'8.5in 11in; margin: 0.6in','Digital Interactive PDF':'A4; margin: 14mm'};
+const LENS=['20 Pages','30 Pages','40 Pages','50 Pages','5,000 Words','10,000 Words'];
+const TONES=['Friendly & Encouraging','Professional & Authoritative','Warm & Conversational','Playful & Fun','Motivational & Energetic','Calm & Minimalist'];
+const MODS=[['dash','📊','Dashboard'],['lib','📚','eBook Prompt Library (500+)'],['fav','★','Favorites & Custom Prompts'],['sop','🧭','HTML-to-PDF Batch Workflow'],['data','💾','Backup & Data Center']];
+
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={fav:[],custom:[],forms:{},stats:{copies:0,byCat:{}},theme:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ebpos')||'{}'))}catch(e){}
+if(!S.theme)S.theme=matchMedia('(prefers-color-scheme: dark)').matches?'midnight':'daylight';
+let tt,st;
+function toast(m){const t=$('#toast');t.textContent=m||'✓ Saved';t.classList.remove('opacity-0','translate-y-2');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('opacity-0','translate-y-2'),1400)}
+function save(q){try{localStorage.setItem('ebpos',JSON.stringify(S));if(!q)toast()}catch(e){}}
+function saveSoon(){clearTimeout(st);st=setTimeout(()=>save(),700)}
+const ALL=()=>PROMPT_DATA.concat(S.custom.map((c,n)=>({...c,i:500+n+1,custom:1})));
+const find=id=>ALL().find(p=>p.id===id);
+let mod='dash',studio=null,L={cat:-1,fav:false,q:'',n:24},chs=[];
+
+function applyTheme(){document.documentElement.dataset.theme=S.theme;$('#themeSel').value=S.theme;if(window.Chart)Chart.defaults.color=getComputedStyle(document.documentElement).getPropertyValue('--mu').trim()}
+function sb(o){$('#sb').classList.toggle('-translate-x-full',!o);$('#sb').classList.toggle('translate-x-0',o);$('#bd').classList.toggle('hidden',!o)}
+$('#nav').innerHTML=MODS.map(m=>`<button data-a="nav" data-m="${m[0]}" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold flex gap-3 hover:bg-white/10"><span>${m[1]}</span>${m[2]}</button>`).join('');
+$('#themeSel').onchange=e=>{S.theme=e.target.value;applyTheme();save();if(mod==='dash')render()};
+$('#m_c').innerHTML=CATS.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
+
+const card=p=>{const f=S.fav.includes(p.id);return `<div class="bg-sf border border-bd rounded-2xl p-5 flex flex-col gap-3 hover:shadow-lg hover:-translate-y-0.5 transition">
+<div class="flex items-center justify-between"><span class="text-xs font-bold px-2.5 py-1 rounded-full text-white" style="background:${COL[p.cat]}">${CATS[p.cat].k}</span><div class="flex items-center gap-2"><span class="text-xs text-mu font-mono">#${p.i}</span><button data-a="fav" data-id="${p.id}" class="text-xl leading-none ${f?'text-amb':'text-mu'}" aria-label="Favorite">${f?'★':'☆'}</button></div></div>
+<h3 class="font-bold leading-snug">${esc(p.t)}</h3><p class="text-sm text-mu line-clamp-1">${esc(p.d)}</p>
+<button data-a="sel" data-id="${p.id}" class="mt-auto w-full bg-ind text-white rounded-xl py-2.5 text-sm font-semibold hover:opacity-90">Select Prompt →</button></div>`};
+
+function render(){chs.forEach(c=>c.destroy());chs=[];$('#ttl').textContent=(MODS.find(m=>m[0]===mod)||[])[2];
+({dash:rDash,lib:()=>studio?rStudio():rLib(),fav:rFav,sop:rSop,data:rData})[mod]();scrollTo(0,0)}
+function go(m){mod=m;studio=null;render()}
+
+function rDash(){const A=ALL(),cnt=CATS.map((_,i)=>A.filter(p=>p.cat===i).length);
+const kp=[['Total eBook Prompts',A.length,'ind'],['Favorites',S.fav.length,'amb'],['Custom Prompts',S.custom.length,'emr'],['Prompts Copied',S.stats.copies,'ind']];
+app.innerHTML=`<div class="mb-6"><h1 class="text-2xl sm:text-3xl font-extrabold">Welcome back 👋</h1><p class="text-mu">Your eBook prompt command center — pick a prompt, customize it, paste it into Claude.</p></div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">${kp.map(k=>`<div class="bg-sf border border-bd rounded-2xl p-5"><div class="text-xs font-bold text-mu uppercase">${k[0]}</div><div class="text-3xl font-extrabold mt-1 text-${k[2]}">${k[1]}</div></div>`).join('')}</div>
+<div class="grid lg:grid-cols-2 gap-4"><div class="bg-sf border border-bd rounded-2xl p-5"><h3 class="font-bold mb-3">Prompts per Category</h3><div class="h-72"><canvas id="c1"></canvas></div></div>
+<div class="bg-sf border border-bd rounded-2xl p-5"><h3 class="font-bold mb-3">Copies by Category</h3><div class="h-72 relative"><canvas id="c2"></canvas>${S.stats.copies?'':'<div class="absolute inset-0 flex items-center justify-center text-sm text-mu">Copy a prompt to see usage here</div>'}</div></div></div>
+<button data-a="nav" data-m="lib" class="mt-6 bg-ind text-white rounded-xl px-6 py-3 font-semibold">Open Prompt Library →</button>`;
+const lab=CATS.map(c=>c.k);
+chs.push(new Chart($('#c1'),{type:'bar',data:{labels:lab,datasets:[{data:cnt,backgroundColor:COL,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}}));
+chs.push(new Chart($('#c2'),{type:'doughnut',data:{labels:lab,datasets:[{data:CATS.map((_,i)=>S.stats.byCat[i]||0),backgroundColor:COL,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:10}}}}}))}
+
+function rLib(){app.innerHTML=`<div class="flex flex-wrap gap-2 mb-4" id="pills"></div>
+<input id="q" placeholder="🔍 Search 500+ eBook prompts…" value="${esc(L.q)}" class="mb-2 !rounded-xl">
+<div id="cnt" class="text-xs text-mu mb-4"></div><div id="grid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></div><div class="text-center mt-6"><button id="more" data-a="more" class="bg-sf border border-bd rounded-xl px-6 py-2.5 font-semibold hover:border-ind">Load 24 More</button></div>`;
+$('#q').oninput=e=>{L.q=e.target.value;L.n=24;draw()};pills();draw()}
+function pills(){const b=(a,x,on,t)=>`<button data-a="${a}" data-x="${x}" class="px-3.5 py-1.5 rounded-full text-sm font-semibold border ${on?'bg-ind text-white border-ind':'bg-sf border-bd text-mu hover:border-ind'}">${t}</button>`;
+$('#pills').innerHTML=b('cat',-1,L.cat===-1&&!L.fav,'All')+b('favp',0,L.fav,'★ Favorites')+CATS.map((c,i)=>b('cat',i,L.cat===i&&!L.fav,c.k)).join('')}
+function draw(){const q=L.q.toLowerCase();const r=ALL().filter(p=>(L.cat<0||p.cat===L.cat)&&(!L.fav||S.fav.includes(p.id))&&(!q||(p.t+p.d+CATS[p.cat].n).toLowerCase().includes(q)));
+$('#grid').innerHTML=r.slice(0,L.n).map(card).join('')||'<div class="col-span-full text-center text-mu py-12">No prompts found.</div>';
+$('#cnt').textContent=`Showing ${Math.min(L.n,r.length)} of ${r.length} prompts`;$('#more').style.display=r.length>L.n?'':'none'}
+
+function rFav(){const A=ALL(),fv=A.filter(p=>S.fav.includes(p.id)),cu=A.filter(p=>p.custom);
+app.innerHTML=`<div class="flex items-center justify-between mb-4"><h2 class="font-bold text-lg">★ Favorites (${fv.length})</h2><button data-a="mo" class="bg-ind text-white rounded-xl px-4 py-2 text-sm font-semibold">+ New Prompt</button></div>
+<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">${fv.map(card).join('')||'<p class="text-mu col-span-full">No favorites yet — tap ☆ on any card.</p>'}</div>
+<h2 class="font-bold text-lg mb-4">Custom eBook Prompts (${cu.length})</h2><div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">${cu.map(p=>card(p)+'').map((h,i)=>h.replace(/<\/div>$/,`<button data-a="delc" data-id="${cu[i].id}" class="text-xs text-red-500 font-semibold">Delete prompt</button></div>`)).join('')||'<p class="text-mu col-span-full">Create your own with “+ New Prompt”.</p>'}</div>`}
+
+function fm(p){return S.forms[p.id]||(S.forms[p.id]={name:p.t,aud:CATS[p.cat].a,fmt:p.cat===3?'US Letter 8.5×11 PDF':p.cat===9?'Lead Magnet Mini-PDF':'A4 Print-Ready PDF',len:p.cat===9?'20 Pages':'30 Pages',tone:p.cat===3?'Playful & Fun':TONES[0],author:'',extra:''})}
+function build(p,f){const c=CATS[p.cat],W=/Words/.test(f.len),pg=FMTS[f.fmt]||FMTS['A4 Print-Ready PDF'];
+return `# ROLE
+You are a bestselling eBook author, a professional book designer and a senior front-end engineer working as one team.
+
+# GOAL
+Create a complete, publish-ready, full-length eBook as ONE self-contained HTML file (all CSS inline in a single <style> tag, no external JavaScript) that converts perfectly to PDF using the browser's Print → Save as PDF.
+
+# EBOOK BRIEF
+- Title: ${f.name}
+- Category: ${c.n}
+- Core Idea: ${p.brief||p.d}
+- Target Audience: ${f.aud}
+- PDF Format: ${f.fmt}
+- Length: ${f.len} (${W?'real, useful content totaling about that many words':'every page fully used with valuable content, zero filler'})
+- Writing Tone: ${f.tone}
+- Brand / Author: ${f.author||'Leave author and brand lines out completely (the buyer adds their own).'}
+- Extra Details / Constraints: ${f.extra||'None'}
+
+# REQUIRED STRUCTURE
+1. Cover Page: large title, subtitle, clean typographic design, ${f.author?'author name: '+f.author:'no author line'}.
+2. Copyright & Disclaimer page.
+3. Table of Contents with clickable anchor links to every chapter.
+4. Introduction: the reader's problem, the promise, how to use this eBook.
+5. ${p.cat===9?'3-5 tightly focused chapters (this is a mini-eBook: one clear promise, fast wins).':'8-12 chapters.'} Each chapter has: a hook, 3-5 key lessons, a real-world example, numbered action steps, a "Quick Checklist" box with ☐ items, and a short reflection prompt.
+6. Bonus Resources page: templates, trackers or cheat sheet relevant to the topic.
+7. Conclusion with a 7-day next-steps plan${p.cat===9?' and a soft call-to-action page':''}.
+
+# DESIGN & PRINT CSS (include exactly)
+@page { size: ${pg}; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { page-break-after: always; }
+h1, h2, h3 { page-break-after: avoid; }
+.card, .checklist, table, figure, li, blockquote { page-break-inside: avoid; }
+- Use a readable serif/sans pairing, generous line-height (1.6), a consistent accent color, callout boxes, and page numbers via CSS counters.
+- Never let a heading sit alone at the bottom of a page.${p.cat===3?'\n- ILLUSTRATIONS: use ONLY clean geometric or botanical inline SVG shapes (circles, stars, leaves, flowers, lines, grids). Absolutely NO animals, people or cartoon characters.':''}${f.fmt==='Digital Interactive PDF'?'\n- Make the TOC and chapter links clickable and use clear section dividers for on-screen reading.':''}
+
+# BATCH HTML-TO-PDF OUTPUT INSTRUCTIONS
+- Deliver in parts to avoid cut-offs: Part 1 = <style>, Cover, Copyright, TOC, Introduction and Chapter 1-2. Then stop and wait for me to type "CONTINUE".
+- Each next part continues with the following chapters only (no repeated CSS). The final part ends with Bonus, Conclusion and the closing </body></html>.
+- Output raw HTML only inside code blocks, no commentary inside the file.
+- When all parts are done, offer to merge everything into one final HTML file.
+
+# QUALITY CHECKLIST (verify before sending)
+☐ Length matches ${f.len}  ☐ Tone: ${f.tone}  ☐ TOC links work  ☐ No orphan headings  ☐ No text cut across pages  ☐ Original, non-plagiarized content  ☐ US English, zero typos
+
+Begin with Part 1 now.`}
+
+function rStudio(){const p=find(studio),f=fm(p),c=CATS[p.cat],o=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+app.innerHTML=`<div class="flex flex-wrap items-center gap-3 mb-5"><button data-a="back" class="bg-sf border border-bd rounded-xl px-4 py-2 text-sm font-semibold">← Back to Library</button><h2 class="font-bold text-lg flex-1 min-w-0 truncate">${esc(p.t)}</h2><span class="text-xs font-bold px-2.5 py-1 rounded-full text-white" style="background:${COL[p.cat]}">${c.k}</span></div>
+<div class="grid lg:grid-cols-12 gap-5"><div class="lg:col-span-5 bg-sf border border-bd rounded-2xl p-5 space-y-3 h-fit">
+<div><label>eBook / Product Name</label><input data-f="name" value="${esc(f.name)}"></div>
+<div><label>Target Audience</label><input data-f="aud" value="${esc(f.aud)}"></div>
+<div class="grid grid-cols-2 gap-3"><div><label>PDF Format</label><select data-f="fmt">${o(Object.keys(FMTS),f.fmt)}</select></div><div><label>Page / Word Count</label><select data-f="len">${o(LENS,f.len)}</select></div></div>
+<div><label>Writing Tone</label><select data-f="tone">${o(TONES,f.tone)}</select></div>
+<div><label>Brand / Author Name</label><input data-f="author" placeholder="Leave blank for buyers to fill in" value="${esc(f.author)}"></div>
+<div><label>Extra Details / Constraints</label><textarea data-f="extra" rows="4" placeholder="Must-include topics, bonuses, style notes…">${esc(f.extra)}</textarea></div></div>
+<div class="lg:col-span-7"><div class="bg-obs rounded-2xl p-4 border border-bd"><div class="text-xs font-bold text-amb mb-2">CLAUDE AI EBOOK MASTER PROMPT · LIVE PREVIEW</div><pre id="pv" class="font-mono text-xs text-slate-200 whitespace-pre-wrap break-words max-h-[68vh] overflow-auto"></pre></div>
+<button data-a="copy" class="mt-3 w-full bg-ind text-white rounded-xl py-3.5 font-bold hover:opacity-90">Copy Master Prompt</button></div></div>`;
+upd();app.querySelectorAll('[data-f]').forEach(e=>e.oninput=()=>{f[e.dataset.f]=e.value;upd();saveSoon()})}
+function upd(){const p=find(studio);$('#pv').textContent=build(p,fm(p))}
+
+function rSop(){const st=[['Pick & customize','Open the Library, choose a prompt, fill in the Studio form and press “Copy Master Prompt”.'],['Start a fresh Claude chat','Paste the prompt into a new Claude conversation. A fresh chat keeps the context clean for long eBooks.'],['Generate in parts','Claude delivers Part 1 (CSS, cover, TOC, chapters 1-2). Reply “CONTINUE” until all parts are done.'],['Merge into one file','Ask Claude to merge every part into one HTML file, or paste parts into one file: a single <style>, then all body content in order.'],['Save as .html','Save the file (e.g. my-ebook.html) and open it in Google Chrome.'],['Print to PDF','Press Ctrl/Cmd + P → Destination: Save as PDF. Paper size must match your format, Margins: Default, Background graphics: ON, Headers and footers: OFF.'],['QA check','Scroll the PDF: TOC links, page breaks, orphan headings, cut-off tables. Ask Claude to fix specific issues and re-export.'],['Batch more eBooks','Reuse the same settings for the next prompt. Optional CLI: chrome --headless --print-to-pdf=book.pdf book.html'],['Package & sell','Create a cover thumbnail, name files clearly (Title-v1.pdf) and upload to Gumroad, Etsy, KDP or your store.']];
+app.innerHTML=`<div class="max-w-3xl space-y-3"><p class="text-mu mb-4">Standard operating procedure for turning any prompt into a finished, print-ready PDF eBook.</p>${st.map((s,i)=>`<div class="bg-sf border border-bd rounded-2xl p-5 flex gap-4"><div class="w-9 h-9 rounded-full bg-ind text-white font-bold flex items-center justify-center shrink-0">${i+1}</div><div><h3 class="font-bold">${s[0]}</h3><p class="text-sm text-mu mt-1">${esc(s[1])}</p></div></div>`).join('')}</div>`}
+
+function rData(){const b=(a,t,c)=>`<button data-a="${a}" class="${c||'bg-ind text-white'} rounded-xl px-5 py-2.5 font-semibold text-sm">${t}</button>`;
+app.innerHTML=`<div class="grid sm:grid-cols-2 gap-4 max-w-4xl">
+<div class="bg-sf border border-bd rounded-2xl p-5 space-y-3"><h3 class="font-bold">Export</h3><p class="text-sm text-mu">Download all prompts as CSV, or a full JSON backup (favorites, custom prompts, forms, theme).</p><div class="flex flex-wrap gap-2">${b('csv','Export CSV')}${b('json','Export JSON','bg-emr text-white')}</div></div>
+<div class="bg-sf border border-bd rounded-2xl p-5 space-y-3"><h3 class="font-bold">Import</h3><p class="text-sm text-mu">Restore from a JSON backup. Data is merged with your current data.</p><input type="file" id="imp" accept=".json"></div>
+<div class="bg-sf border border-bd rounded-2xl p-5 space-y-3"><h3 class="font-bold">Print Sheet</h3><p class="text-sm text-mu">Print or save a PDF index of every prompt, grouped by category.</p>${b('print','Print Sheet','bg-amb text-white')}</div>
+<div class="bg-sf border border-bd rounded-2xl p-5 space-y-3"><h3 class="font-bold text-red-500">Reset</h3><p class="text-sm text-mu">Erase all local data on this device. This cannot be undone.</p>${b('reset','Reset Everything','bg-red-600 text-white')}</div></div>`;
+$('#imp').onchange=e=>{const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);S.fav=[...new Set([...S.fav,...(d.fav||[])])];S.custom=S.custom.concat((d.custom||[]).filter(c=>!S.custom.some(x=>x.id===c.id)));Object.assign(S.forms,d.forms||{});if(d.theme)S.theme=d.theme;save();applyTheme();toast('✓ Imported')}catch(x){toast('Invalid file')}};r.readAsText(e.target.files[0])}}
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function copyText(t){return navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()}
+function fallbackCopy(t){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove()}
+
+function toggleFav(id){const k=S.fav.indexOf(id);k<0?S.fav.push(id):S.fav.splice(k,1);save();
+if(mod==='fav')return rFav();document.querySelectorAll(`[data-a=fav][data-id="${id}"]`).forEach(b=>{const f=k<0;b.textContent=f?'★':'☆';b.classList.toggle('text-amb',f);b.classList.toggle('text-mu',!f)});if(mod==='lib'&&L.fav&&!studio)draw()}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,id=t.dataset.id;
+if(a==='sb1')sb(1);else if(a==='sb0')sb(0);
+else if(a==='nav'){go(t.dataset.m);sb(0)}
+else if(a==='fav')toggleFav(id);
+else if(a==='sel'){mod='lib';studio=id;render()}
+else if(a==='back'){studio=null;render()}
+else if(a==='cat'){L.cat=+t.dataset.x;L.fav=false;L.n=24;pills();draw()}
+else if(a==='favp'){L.fav=!L.fav;L.n=24;pills();draw()}
+else if(a==='more'){L.n+=24;draw()}
+else if(a==='copy'){const p=find(studio),txt=$('#pv').textContent;(copyText(txt).catch(()=>fallbackCopy(txt)));S.stats.copies++;S.stats.byCat[p.cat]=(S.stats.byCat[p.cat]||0)+1;save(1);t.textContent='✓ Copied!';setTimeout(()=>t.textContent='Copy Master Prompt',1800)}
+else if(a==='mo'){$('#modal').classList.remove('hidden');$('#modal').classList.add('flex')}
+else if(a==='mc'){$('#modal').classList.add('hidden');$('#modal').classList.remove('flex')}
+else if(a==='ms'){const ti=$('#m_t').value.trim();if(!ti)return toast('Add a title');S.custom.push({id:'c'+Date.now(),cat:+$('#m_c').value,t:ti,d:$('#m_d').value.trim()||'Custom eBook prompt',brief:$('#m_b').value.trim()});save();['m_t','m_d','m_b'].forEach(i=>$('#'+i).value='');$('#modal').classList.add('hidden');$('#modal').classList.remove('flex');rFav()}
+else if(a==='delc'){if(confirm('Delete this custom prompt?')){S.custom=S.custom.filter(c=>c.id!==id);S.fav=S.fav.filter(f=>f!==id);save();rFav()}}
+else if(a==='csv'){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';dl('ebookprompt-os-prompts.csv',['ID,Category,Title,Description,Favorite'].concat(ALL().map(p=>[p.i,q(CATS[p.cat].n),q(p.t),q(p.d),S.fav.includes(p.id)?'Yes':'No'].join(','))).join('\n'),'text/csv')}
+else if(a==='json')dl('ebookprompt-os-backup.json',JSON.stringify(S,null,2),'application/json');
+else if(a==='print'){$('#ps').innerHTML='<h1 style="font-size:18px;font-weight:800">eBookPrompt OS — Prompt Index</h1>'+CATS.map((c,i)=>`<h2>${c.n}</h2><ol style="columns:2;padding-left:18px">${ALL().filter(p=>p.cat===i).map(p=>`<li>${esc(p.t)}</li>`).join('')}</ol>`).join('');print()}
+else if(a==='reset'){if(confirm('Erase ALL data? This cannot be undone.')){localStorage.removeItem('ebpos');location.reload()}}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.target.querySelector('[data-a=mc]').click()});
+applyTheme();render();
+</script>
+</body>
+</html>
